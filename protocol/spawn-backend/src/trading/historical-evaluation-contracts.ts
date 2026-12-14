@@ -287,6 +287,26 @@ export const historicalAttemptSchema = z.object({
     return false;
   if (attempt.outcome === "held" &&
     !(attempt.action === "hold" && attempt.fill_at_ms === null)) return false;
+  // Kernel and research assertion codes are thrown as
+  // errors, not refusals: advanceCell records no attempt
+  // for them, so none can be an attempt reason.
+  if ([
+    "HISTORICAL_CHUNK_WORK_LIMIT", "HISTORICAL_JOINT_RESOURCE_LIMIT",
+    "HISTORICAL_DATASET_UNAVAILABLE", "HISTORICAL_REGISTRATION_MISMATCH",
+    "HISTORICAL_AMBIGUOUS_INPUT", "HISTORICAL_SPLIT_MISMATCH",
+    "HISTORICAL_DECISION_SCHEDULE", "HISTORICAL_CELL_CORRUPT",
+    "HISTORICAL_ATTEMPT_CORRUPT", "HISTORICAL_DAILY_OPENING_CHANGED",
+    "HISTORICAL_PARTITION_INCOMPLETE", "HISTORICAL_RECORD_MISMATCH",
+    "HISTORICAL_FIT_CORRUPT", "HISTORICAL_PARTITION_CHANGED",
+    "HISTORICAL_REFUSAL_SLOT_EXHAUSTED", "HISTORICAL_CANONICAL_TRAINING_REQUIRED",
+    "HISTORICAL_TRAINING_NOT_FROZEN", "HISTORICAL_CELL_FAMILY_INCOMPLETE",
+    "HISTORICAL_INFERENCE_CORRUPT", "HISTORICAL_INFERENCE_BYTES_EXHAUSTED",
+    "HISTORICAL_CELL_NOT_TERMINAL", "HISTORICAL_SUMMARY_BYTES_EXHAUSTED",
+    "HISTORICAL_INFERENCE_NOT_TERMINAL", "HISTORICAL_SUMMARY_MISMATCH",
+    "RESEARCH_RECORD_CORRUPT", "RESEARCH_INVALID_INPUT",
+    "RESEARCH_MANIFEST_MISMATCH", "RESEARCH_DATASET_UNAVAILABLE",
+    "RESEARCH_RECORD_SCOPE_MISMATCH", "RESEARCH_PARTITION_UNAVAILABLE",
+    "RESEARCH_CUT_OUTSIDE_PARTITION"].includes(attempt.reason)) return false;
   if (attempt.outcome === "no_fill" &&
     !((attempt.action === "target" || attempt.action === "reduce") &&
       attempt.fill_at_ms === null)) return false;
