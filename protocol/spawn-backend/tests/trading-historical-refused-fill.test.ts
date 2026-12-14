@@ -36,5 +36,9 @@ describe("historical refused attempt fill evidence", () => {
       outcome: "refused", action: "target", target_weight_bps: 5000,
       fill_input_hash: HASH,
     })).success).toBe(false);
+    expect(historicalAttemptSchema.safeParse(attempt({
+      outcome: "refused", action: "target", target_weight_bps: 5000,
+      fill_at_ms: DAY + 500,
+    })).success).toBe(false);
   });
 });
