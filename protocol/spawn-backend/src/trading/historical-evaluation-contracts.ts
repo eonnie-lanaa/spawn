@@ -440,6 +440,23 @@ export const historicalCellSchema = z.object({
   if (cell.arm !== "earlier-semantic-donor" &&
     cell.attempts.some(attempt => attempt.donor_at_ms !== null))
     return false;
+  // A complete cell is comparable throughout; a
+  // held/filled scoring refusal leaves valuation
+  // incomplete, so it is never comparable.
+  if (cell.state === "complete" && cell.attempts.some(attempt =>
+    (attempt.outcome === "held" || attempt.outcome === "filled") &&
+    ["HISTORICAL_LEG_UNAVAILABLE", "HISTORICAL_MARK_UNAVAILABLE",
+     "HISTORICAL_MARK_STALE_OR_SKEWED",
+     "HISTORICAL_MARK_CURRENCY_UNAVAILABLE",
+     "HISTORICAL_MULTIPLIER_UNAVAILABLE",
+     "HISTORICAL_LIABILITY_MARK_UNAVAILABLE",
+     "HISTORICAL_LIABILITY_MARK_AMBIGUOUS", "HISTORICAL_NONPOSITIVE_EQUITY",
+     "RESEARCH_FIRST_AVAILABILITY_UNKNOWN", "RESEARCH_EVIDENCE_EXPIRED",
+     "RESEARCH_REQUIRED_GAP", "RESEARCH_ASSET_EVIDENCE_UNAVAILABLE",
+     "RESEARCH_ASSET_SESSION_UNAVAILABLE", "RESEARCH_ASSET_IDENTITY_MISMATCH",
+     "RESEARCH_ASSET_CONTROLS_UNAVAILABLE", "RESEARCH_ASSET_INELIGIBLE",
+     "RESEARCH_MULTIPLIER_UNAVAILABLE", "RESEARCH_ISSUER_UNAVAILABLE",
+     "HISTORICAL_RATIONAL_LIMIT"].includes(attempt.reason))) return false;
   if (cell.state === "pending")
     // createCells seeds exactly the two registration assets: zero
     // base and the positive initial quote.
