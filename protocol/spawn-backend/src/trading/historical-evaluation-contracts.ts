@@ -213,6 +213,18 @@ export const historicalAttemptSchema = z.object({
     return false;
   if (attempt.valuation_complete && attempt.score_input_hash === null)
     return false;
+  // fill_input_hash is set only in the target/reduce branch, after
+  // requireFact(before) and the execution record was accepted, so a
+  // carried hash implies a target/reduce action with decision and
+  // execution evidence. The bytes-exhausted rewrite keeps the hash
+  // (and that evidence) while rewriting action to refuse and outcome
+  // to failed, so that shape is exempt from the action check only.
+  if (attempt.fill_input_hash !== null &&
+    !((attempt.action === "target" || attempt.action === "reduce" ||
+        attempt.outcome === "failed") &&
+      attempt.decision_input_hash !== null &&
+      attempt.actual_delay_ms !== null &&
+      attempt.cost_input_hash !== null)) return false;
   // causal_input_hash is the feature input when features were computed
   // and the decision valuation otherwise, and features (and any donor)
   // are only computed after that valuation succeeds.
